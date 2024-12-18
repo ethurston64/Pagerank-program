@@ -1,26 +1,24 @@
 import sys
-import os
 import time
 import argparse
 from random import random
-
 from progress import Progress
 
 
 def load_graph(args):
  graph = {}
-    for line in args.datafile:
+ for line in args.datafile:
         node, target = line.strip().split()
         if node not in graph:
             graph[node] = []
         graph[node].append(target)
-    return graph
+ return graph
 #loads the graph from the text file and returns a dictionary (adjacency list)
 
 def print_stats(graph):
         num_nodes = len(graph)
         num_edges = sum(len(targets) for targets in graph.values())
-        print(f"Graph has {num_nodes} nodes and {num_edges} edges"
+        print(f"Graph has {num_nodes} nodes and {num_edges} edges")
 #Prints number of nodes and edges in the graph
 
 def stochastic_page_rank(graph, args):
@@ -30,7 +28,7 @@ def stochastic_page_rank(graph, args):
     hit_count[current_node] += 1
 
     progress = Progress(args.repeats, title="Stochastic PageRank")
-    for a in range(args.repeats):
+    for loop in range(args.repeats):
         if not graph[current_node]:
             current_node = random.choice(nodes)
         else:
@@ -39,41 +37,35 @@ def stochastic_page_rank(graph, args):
         progress += 1
         progress.show()
 
-progress.finish()
-total_hits = sum(hit_count.values())
-return {node: count / total_hits for node, count in hit_count.items()}
+    progress.finish()
+    total_hits = sum(hit_count.values())
+    return {node: count / total_hits for node, count in hit_count.items()}
 #simulates random walks on the graph and counts visits to each node
 
-    """Stochastic PageRank estimation
-
-    Parameters:
-    graph -- a graph object as returned by load_graph()
-    args -- arguments named tuple
-
-    Returns:
-    A dict that assigns each page its hit frequency
-
-    This function estimates the Page Rank by counting how frequently
-    a random walk that starts on a random node will after n_steps end
-    on each node of the given graph.
-    """
-    raise RuntimeError("This function is not implemented yet.")
-
-
 def distribution_page_rank(graph, args):
-    """Probabilistic PageRank estimation
+    nodes = list(graph.keys())
+    n = len(nodes)
+    node_prob = {node: 1 / n for node in nodes}
 
-    Parameters:
-    graph -- a graph object as returned by load_graph()
-    args -- arguments named tuple
+    progress = Progress(args.steps, title="Distribution PageRank")
+    for loop in range(args.steps):
+        next_prob = {node: 0 for node in nodes}
+        for source, targets in graph.items():
+            if not targets:
+                continue
+            prob_share = node_prob[source] / len(targets)
+            for dest in targets:
+                next_prob[dest] += prob_share
+        node_prob = next_prob
+        progress += 1
+        progress.show()
 
-    Returns:
-    A dict that assigns each page its probability to be reached
+    progress.finish()
+    return node_prob
+#This function estimates the Page Rank by iteratively calculating the probability that a random walker is currently on any node
 
-    This function estimates the Page Rank by iteratively calculating
-    the probability that a random walker is currently on any node.
-    """
-    raise RuntimeError("This function is not implemented yet.")
+
+
 
 
 parser = argparse.ArgumentParser(description="Estimates page ranks from link information")
