@@ -1,7 +1,7 @@
 import sys
 import time
 import argparse
-from random import random
+import random
 from progress import Progress
 
 
@@ -85,6 +85,7 @@ if __name__ == '__main__':
     graph = load_graph(args)
 
     print_stats(graph)
+
 
     start = time.time()
     ranking = algorithm(graph, args)
