@@ -3,16 +3,16 @@ import time
 import argparse
 import random
 from progress import Progress
+import timeit
+from collections import defaultdict
 
 
 def load_graph(args):
- graph = {}
- for line in args.datafile:
+    graph = defaultdict(list)
+    for line in args.datafile:
         node, target = line.strip().split()
-        if node not in graph:
-            graph[node] = []
         graph[node].append(target)
- return graph
+    return dict(graph)
 #loads the graph from the text file and returns a dictionary (adjacency list)
 
 def print_stats(graph):
@@ -64,8 +64,12 @@ def distribution_page_rank(graph, args):
     return node_prob
 #This function estimates the Page Rank by iteratively calculating the probability that a random walker is currently on any node
 
-
-
+def measure_time(graph, args, algorithm):
+    start_time = timeit.default_timer()
+    algorithm(graph, args)
+    end_time = timeit.default_timer()
+    return end_time - start_time
+#Measures the execution time of a given algorithm
 
 
 parser = argparse.ArgumentParser(description="Estimates page ranks from link information")
@@ -86,6 +90,8 @@ if __name__ == '__main__':
 
     print_stats(graph)
 
+    elapsed_time = measure_time(graph, args, algorithm)
+    print(f"\nExecution time: {elapsed_time:.4f} seconds")
 
     start = time.time()
     ranking = algorithm(graph, args)
