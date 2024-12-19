@@ -1,8 +1,6 @@
 # c4046249_csc1034_project3_2024
 The purpose of this project is to estimate the PageRank of web pages using stochastic and distribution algorithms.
 
-# Requirements
-- Python
 
 # Files
 - `page_rank.py`: Main script to run the PageRank algorithms.
